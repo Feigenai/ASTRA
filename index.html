@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTRA - Unlock Your Future</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #0a0e27, #16213e, #0f1729);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    .star {
+      position: fixed;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes glow {
+      0%, 100% { filter: drop-shadow(0 0 5px currentColor); }
+      50% { filter: drop-shadow(0 0 20px currentColor); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .noise {
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.5' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    
+    .container {
+      max-width: 800px;
+      width: 100%;
+      position: relative;
+      z-index: 10;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    
+    .title {
+      font-family: 'Cinzel', serif;
+      font-size: 4.5rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #FFD700, #FFA500, #FFD700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: glow 3s ease-in-out infinite;
+      margin-bottom: 12px;
+      letter-spacing: 0.15em;
+    }
+    
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: #B8C5D6;
+      font-style: italic;
+      letter-spacing: 0.05em;
+    }
+    
+    .progress-container {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 32px;
+    }
+    
+    .progress-dot {
+      height: 6px;
+      border-radius: 999px;
+      transition: all 0.5s ease;
+    }
+    
+    .cosmic-border {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(147, 112, 219, 0.3));
+      padding: 2px;
+      border-radius: 16px;
+      margin-bottom: 32px;
+    }
+    
+    .cosmic-border-inner {
+      background: linear-gradient(135deg, #16213e, #0f1729);
+      border-radius: 14px;
+      padding: 32px;
+    }
+    
+    .question-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    
+    .question-number {
+      font-family: 'Cinzel', serif;
+      color: #FFD700;
+      font-size: 0.875rem;
+      letter-spacing: 0.15em;
+      margin-bottom: 8px;
+    }
+    
+    .question-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      color: white;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .option-card {
+      background: #1a2942;
+      border: 2px solid #2d4263;
+      border-radius: 12px;
+      padding: 20px;
+      color: #E8EEF3;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    .option-card:nth-child(1) { animation-delay: 0s; }
+    .option-card:nth-child(2) { animation-delay: 0.1s; }
+    .option-card:nth-child(3) { animation-delay: 0.2s; }
+    .option-card:nth-child(4) { animation-delay: 0.3s; }
+    
+    .option-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+      transition: left 0.5s;
+    }
+    
+    .option-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: #FFD700;
+      background: #243447;
+    }
+    
+    .option-card:hover::before {
+      left: 100%;
+    }
+    
+    .option-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #FFD700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    
+    .option-letter span {
+      font-family: 'Cinzel', serif;
+      color: #FFD700;
+      font-size: 0.875rem;
+    }
+    
+    .option-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.125rem;
+    }
+    
+    .result-container {
+      background: linear-gradient(135deg, rgba(22, 33, 62, 0.9), rgba(15, 23, 41, 0.9));
+      backdrop-filter: blur(10px);
+      text-align: center;
+      padding: 40px;
+    }
+    
+    .result-icon-container {
+      margin-bottom: 24px;
+    }
+    
+    .result-icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: glow 3s ease-in-out infinite;
+    }
+    
+    .result-icon span {
+      font-size: 2.5rem;
+    }
+    
+    .result-title {
+      font-family: 'Cinzel', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      animation: glow 3s ease-in-out infinite;
+    }
+    
+    .result-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      color: #B8C5D6;
+      font-style: italic;
+      margin-bottom: 32px;
+    }
+    
+    .result-divider {
+      height: 1px;
+      width: 128px;
+      margin: 0 auto 32px;
+    }
+    
+    .result-description {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      color: #E8EEF3;
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+    
+    .result-advice-container {
+      background: #0f1729;
+      border: 1px solid #2d4263;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .result-advice-title {
+      font-family: 'Cinzel', serif;
+      color: #FFD700;
+      font-size: 1.125rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    
+    .result-advice-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.125rem;
+      color: #B8C5D6;
+      line-height: 1.8;
+      font-style: italic;
+    }
+    
+    .restart-button {
+      width: 100%;
+      background: linear-gradient(to right, #FFD700, #FFA500);
+      color: #0a0e27;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 1.125rem;
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .restart-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 40px rgba(255, 215, 0, 0.3);
+    }
+    
+    .share-button {
+      width: 100%;
+      background: linear-gradient(to right, #06C755, #00B900);
+      color: white;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 1.125rem;
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 16px;
+    }
+    
+    .share-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 40px rgba(6, 199, 85, 0.3);
+    }
+    
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .title {
+        font-size: 3rem;
+        letter-spacing: 0.1em;
+      }
+      
+      .subtitle {
+        font-size: 1.125rem;
+      }
+      
+      .question-text {
+        font-size: 1.5rem;
+      }
+      
+      .result-title {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  
+  <div id="stars"></div>
+  
+  <div class="container">
+    <div id="questionView" class="fade-in">
+      <div class="header">
+        <h1 class="title">ASTRA</h1>
+        <p class="subtitle">Unlock Your Future</p>
+        <div id="progressBar" class="progress-container"></div>
+      </div>
+      
+      <div class="cosmic-border">
+        <div class="cosmic-border-inner">
+          <div class="question-header">
+            <div id="questionNumber" class="question-number"></div>
+            <h2 id="questionText" class="question-text"></h2>
+          </div>
+          
+          <div id="optionsContainer" class="options"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="resultView" class="hidden fade-in">
+      <div class="cosmic-border">
+        <div class="cosmic-border-inner result-container">
+          <div class="result-icon-container">
+            <div id="resultIcon" class="result-icon">
+              <span>✦</span>
+            </div>
+          </div>
+          
+          <h2 id="resultTitle" class="result-title"></h2>
+          <p id="resultSubtitle" class="result-subtitle"></p>
+          
+          <div id="resultDivider" class="result-divider"></div>
+          
+          <p id="resultDescription" class="result-description"></p>
+          
+          <div class="result-advice-container">
+            <h3 class="result-advice-title">✧ COSMIC GUIDANCE ✧</h3>
+            <p id="resultAdvice" class="result-advice-text"></p>
+          </div>
+          
+          <div class="button-group">
+            <button id="shareButton" class="share-button" onclick="shareResult()">
+              LINEで共有する
+            </button>
+            <button class="restart-button" onclick="restart()">もう一度占う</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LIFF_ID = '2008621315-WjyqJ7mQ';
+    let liffInitialized = false;
+    let currentResult = null;
+
+    const questions = [
+      {
+        text: "週末の夜、あなたはどう過ごしますか？",
+        options: [
+          { text: "友人たちと賑やかなパーティーへ", trait: "social", value: 3 },
+          { text: "少人数で静かなディナー", trait: "social", value: 2 },
+          { text: "家で映画鑑賞", trait: "social", value: 1 },
+          { text: "一人で読書と瞑想", trait: "social", value: 0 }
+        ]
+      },
+      {
+        text: "重要な決断を下すとき、何を信じますか？",
+        options: [
+          { text: "データと論理的分析", trait: "thinking", value: 3 },
+          { text: "過去の経験と実績", trait: "thinking", value: 2 },
+          { text: "心の声と感情", trait: "thinking", value: 1 },
+          { text: "直感と第六感", trait: "thinking", value: 0 }
+        ]
+      },
+      {
+        text: "旅行の計画を立てるとき、あなたは？",
+        options: [
+          { text: "詳細な行程表を作成", trait: "planning", value: 3 },
+          { text: "主要スポットだけ決める", trait: "planning", value: 2 },
+          { text: "現地で決める", trait: "planning", value: 1 },
+          { text: "完全に行き当たりばったり", trait: "planning", value: 0 }
+        ]
+      },
+      {
+        text: "新しいプロジェクトに誘われました。",
+        options: [
+          { text: "リスクとリターンを慎重に分析", trait: "adventure", value: 0 },
+          { text: "成功率を確認してから", trait: "adventure", value: 1 },
+          { text: "面白そうなら挑戦", trait: "adventure", value: 2 },
+          { text: "即座に飛び込む", trait: "adventure", value: 3 }
+        ]
+      },
+      {
+        text: "困難に直面したとき、どう対応しますか？",
+        options: [
+          { text: "周りに相談して解決策を探る", trait: "social", value: 3 },
+          { text: "信頼できる人に助けを求める", trait: "social", value: 2 },
+          { text: "まずは自分で考える", trait: "social", value: 1 },
+          { text: "完全に一人で解決する", trait: "social", value: 0 }
+        ]
+      },
+      {
+        text: "芸術作品を鑑賞するとき、何を重視しますか？",
+        options: [
+          { text: "技法と構成の完成度", trait: "thinking", value: 3 },
+          { text: "歴史的背景と意味", trait: "thinking", value: 2 },
+          { text: "感じる雰囲気と印象", trait: "thinking", value: 1 },
+          { text: "心に響く感動", trait: "thinking", value: 0 }
+        ]
+      },
+      {
+        text: "一日の始まり、あなたの朝は？",
+        options: [
+          { text: "決まったルーティンを実行", trait: "planning", value: 3 },
+          { text: "大まかな予定に沿って", trait: "planning", value: 2 },
+          { text: "その日の気分で決める", trait: "planning", value: 1 },
+          { text: "目覚めた瞬間に決める", trait: "planning", value: 0 }
+        ]
+      },
+      {
+        text: "理想の人生を一言で表すと？",
+        options: [
+          { text: "安定した平和", trait: "adventure", value: 0 },
+          { text: "着実な成長", trait: "adventure", value: 1 },
+          { text: "刺激的な変化", trait: "adventure", value: 2 },
+          { text: "未知への冒険", trait: "adventure", value: 3 }
+        ]
+      },
+      {
+        text: "あなたの理想のコミュニケーションは？",
+        options: [
+          { text: "大勢での活発な議論", trait: "social", value: 3 },
+          { text: "グループでの和やかな会話", trait: "social", value: 2 },
+          { text: "1対1の深い対話", trait: "social", value: 1 },
+          { text: "文章での思慮深い交流", trait: "social", value: 0 }
+        ]
+      },
+      {
+        text: "宇宙の真理を前にして、あなたは何を求めますか？",
+        options: [
+          { text: "科学的な説明と証明", trait: "thinking", value: 3 },
+          { text: "哲学的な理解", trait: "thinking", value: 2 },
+          { text: "精神的な悟り", trait: "thinking", value: 1 },
+          { text: "神秘的な啓示", trait: "thinking", value: 0 }
+        ]
+      }
+    ];
+
+    const fortunes = {
+      "光の探求者": {
+        title: "光の探求者",
+        subtitle: "The Seeker of Light",
+        description: "あなたは論理と計画性を武器に、着実に目標へと進む賢者です。内なる声に耳を傾けながらも、現実的な判断を忘れません。安定を基盤としながら、時に大胆な一歩を踏み出す勇気を持っています。",
+        advice: "今こそ、あなたの分析力を信じて新しい挑戦に向かう時。計画を立て、着実に実行すれば、必ず道は開けます。",
+        color: "#FFD700"
+      },
+      "星の詩人": {
+        title: "星の詩人",
+        subtitle: "The Stellar Poet",
+        description: "直感と感性が導く、創造的な魂の持ち主。あなたは目に見えない繋がりを感じ取り、美しさと調和を求めて生きています。内省的でありながら、心を開いた者とは深い絆を築きます。",
+        advice: "あなたの感性は宝物です。恐れずに表現し、心の声に従って進んでください。あなたの創造性が世界を彩ります。",
+        color: "#9370DB"
+      },
+      "嵐の航海者": {
+        title: "嵐の航海者",
+        subtitle: "The Storm Navigator",
+        description: "変化を恐れず、未知への航海を楽しむ冒険家。社交的でエネルギッシュなあなたは、人々を惹きつけ、新しい経験から学び成長します。柔軟性と適応力があなたの最大の強みです。",
+        advice: "あなたの冒険心は無限の可能性を秘めています。しかし時には立ち止まり、経験を統合する時間も大切にしてください。",
+        color: "#FF6347"
+      },
+      "静寂の賢者": {
+        title: "静寂の賢者",
+        subtitle: "The Silent Sage",
+        description: "深い思索と瞑想の中に真理を見出す、穏やかな知恵の持ち主。一人の時間を大切にし、内なる世界を豊かに育んでいます。少数の深い関係を重視し、表面的な交流には興味を示しません。",
+        advice: "あなたの静かな強さは、騒がしい世界に必要な存在です。しかし時には外の世界との接点も持ちましょう。",
+        color: "#4682B4"
+      },
+      "調和の守護者": {
+        title: "調和の守護者",
+        subtitle: "The Harmony Guardian",
+        description: "バランスと調和を何より大切にする、安定の象徴。計画的でありながら柔軟性も持ち、人々との温かい関係を築きます。現実的な判断力と豊かな感受性の両方を備えています。",
+        advice: "あなたのバランス感覚は周囲に安心を与えます。時には自分のために大胆な選択をすることも忘れないでください。",
+        color: "#32CD32"
+      },
+      "炎の革命家": {
+        title: "炎の革命家",
+        subtitle: "The Flame Revolutionary",
+        description: "情熱と行動力で世界を変えようとする、エネルギーに満ちた魂。社交的で直感的、即興的な判断力であなたは次々と新しい挑戦に飛び込みます。変化を恐れず、むしろそれを楽しみます。",
+        advice: "あなたの情熱は素晴らしいエネルギーです。しかし時には立ち止まり、方向性を確認することで、さらに大きな成果を生み出せます。",
+        color: "#FF4500"
+      },
+      "月の夢想家": {
+        title: "月の夢想家",
+        subtitle: "The Lunar Dreamer",
+        description: "感性と直感に導かれ、夢と現実の狭間を漂う芸術的な魂。計画よりも流れに身を任せ、一人の時間の中で豊かな想像力を育みます。変化と冒険を求めながらも、内面の世界を大切にします。",
+        advice: "あなたの夢は実現可能です。直感を信じながらも、小さな計画を立てることで、夢を現実に変えられます。",
+        color: "#E6E6FA"
+      },
+      "鋼の建築家": {
+        title: "鋼の建築家",
+        subtitle: "The Steel Architect",
+        description: "論理と計画性で確固たる基盤を築く、実践的な戦略家。社交的でありながら分析的、あなたは人々と協力しながら着実に目標を達成します。リスクを計算し、最善の道を選びます。",
+        advice: "あなたの計画性は大きな成功への鍵です。時には直感にも耳を傾け、柔軟性を持つことで、さらなる高みへ到達できます。",
+        color: "#C0C0C0"
+      }
+    };
+
+    let currentQuestion = 0;
+    let answers = [];
+
+    // LIFF初期化
+    async function initializeLiff() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        liffInitialized = true;
+        console.log('LIFF initialized successfully');
+        
+        // LIFFブラウザ内の場合のみ共有ボタンを表示
+        if (liff.isInClient()) {
+          document.getElementById('shareButton').style.display = 'block';
+        } else {
+          document.getElementById('shareButton').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('LIFF initialization failed:', error);
+        liffInitialized = false;
+        // LIFF外では共有ボタンを非表示
+        document.getElementById('shareButton').style.display = 'none';
+      }
+    }
+
+    // 結果を共有
+    async function shareResult() {
+      if (!liffInitialized || !liff.isInClient()) {
+        alert('LINE内でのみ共有できます');
+        return;
+      }
+
+      if (!currentResult) {
+        alert('結果がありません');
+        return;
+      }
+
+      try {
+        const shareMessage = {
+          type: 'flex',
+          altText: `ASTRA占い結果: ${currentResult.title}`,
+          contents: {
+            type: 'bubble',
+            hero: {
+              type: 'box',
+              layout: 'vertical',
+              contents: [
+                {
+                  type: 'text',
+                  text: 'ASTRA',
+                  weight: 'bold',
+                  size: 'xl',
+                  color: '#FFD700',
+                  align: 'center'
+                },
+                {
+                  type: 'text',
+                  text: 'Unlock Your Future',
+                  size: 'sm',
+                  color: '#B8C5D6',
+                  align: 'center',
+                  margin: 'md'
+                }
+              ],
+              backgroundColor: '#16213e',
+              paddingAll: '20px'
+            },
+            body: {
+              type: 'box',
+              layout: 'vertical',
+              contents: [
+                {
+                  type: 'text',
+                  text: currentResult.title,
+                  weight: 'bold',
+                  size: 'xxl',
+                  color: currentResult.color,
+                  align: 'center',
+                  wrap: true
+                },
+                {
+                  type: 'text',
+                  text: currentResult.subtitle,
+                  size: 'sm',
+                  color: '#B8C5D6',
+                  align: 'center',
+                  margin: 'md',
+                  wrap: true
+                },
+                {
+                  type: 'separator',
+                  margin: 'xl'
+                },
+                {
+                  type: 'text',
+                  text: currentResult.description,
+                  size: 'sm',
+                  color: '#666666',
+                  margin: 'xl',
+                  wrap: true
+                }
+              ]
+            },
+            footer: {
+              type: 'box',
+              layout: 'vertical',
+              contents: [
+                {
+                  type: 'button',
+                  action: {
+                    type: 'uri',
+                    label: 'あなたも占ってみる',
+                    uri: `https://liff.line.me/${LIFF_ID}`
+                  },
+                  style: 'primary',
+                  color: '#FFD700'
+                }
+              ]
+            }
+          }
+        };
+
+        const result = await liff.shareTargetPicker([shareMessage]);
+        if (result) {
+          alert('共有しました！');
+        }
+      } catch (error) {
+        console.error('Share failed:', error);
+        alert('共有に失敗しました');
+      }
+    }
+
+    // 星を生成
+    function generateStars() {
+      const starsContainer = document.getElementById('stars');
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.width = `${Math.random() * 2 + 1}px`;
+        star.style.height = star.style.width;
+        star.style.animationDelay = `${Math.random() * 3}s`;
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // プログレスバーを更新
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progressBar');
+      progressBar.innerHTML = '';
+      questions.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'progress-dot';
+        dot.style.width = i === currentQuestion ? '32px' : '8px';
+        dot.style.background = i <= currentQuestion 
+          ? 'linear-gradient(90deg, #FFD700, #FFA500)'
+          : 'rgba(184, 197, 214, 0.2)';
+        progressBar.appendChild(dot);
+      });
+    }
+
+    // 質問を表示
+    function displayQuestion() {
+      const question = questions[currentQuestion];
+      document.getElementById('questionNumber').textContent = 
+        `QUESTION ${currentQuestion + 1} / ${questions.length}`;
+      document.getElementById('questionText').textContent = question.text;
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const optionCard = document.createElement('div');
+        optionCard.className = 'option-card';
+        optionCard.onclick = () => handleAnswer(option);
+        
+        optionCard.innerHTML = `
+          <div class="option-content">
+            <div class="option-letter">
+              <span>${String.fromCharCode(65 + index)}</span>
+            </div>
+            <p class="option-text">${option.text}</p>
+          </div>
+        `;
+        
+        optionsContainer.appendChild(optionCard);
+      });
+      
+      updateProgressBar();
+    }
+
+    // 回答を処理
+    function handleAnswer(option) {
+      answers.push(option);
+      
+      if (currentQuestion < questions.length - 1) {
+        setTimeout(() => {
+          currentQuestion++;
+          displayQuestion();
+        }, 300);
+      } else {
+        setTimeout(() => {
+          showResult();
+        }, 300);
+      }
+    }
+
+    // 結果を計算
+    function calculateResult() {
+      const scores = {
+        social: 0,
+        thinking: 0,
+        planning: 0,
+        adventure: 0
+      };
+
+      answers.forEach(answer => {
+        scores[answer.trait] += answer.value;
+      });
+
+      const avgSocial = scores.social / 3;
+      const avgThinking = scores.thinking / 3;
+      const avgPlanning = scores.planning / 2;
+      const avgAdventure = scores.adventure / 2;
+
+      if (avgSocial >= 2 && avgThinking >= 2 && avgPlanning >= 1.5) {
+        return fortunes["鋼の建築家"];
+      } else if (avgSocial >= 2 && avgThinking <= 1 && avgAdventure >= 1.5) {
+        return fortunes["炎の革命家"];
+      } else if (avgSocial <= 1 && avgThinking <= 1 && avgAdventure >= 1.5) {
+        return fortunes["月の夢想家"];
+      } else if (avgSocial >= 2 && avgAdventure >= 1.5) {
+        return fortunes["嵐の航海者"];
+      } else if (avgSocial <= 1 && avgThinking >= 2) {
+        return fortunes["光の探求者"];
+      } else if (avgSocial <= 1 && avgThinking <= 1) {
+        return fortunes["星の詩人"];
+      } else if (avgSocial <= 1 && avgPlanning >= 1.5) {
+        return fortunes["静寂の賢者"];
+      } else {
+        return fortunes["調和の守護者"];
+      }
+    }
+
+    // 結果を表示
+    function showResult() {
+      const result = calculateResult();
+      currentResult = result;
+      
+      document.getElementById('questionView').classList.add('hidden');
+      document.getElementById('resultView').classList.remove('hidden');
+      
+      const resultIcon = document.getElementById('resultIcon');
+      resultIcon.style.border = `3px solid ${result.color}`;
+      resultIcon.style.boxShadow = `0 0 30px ${result.color}40`;
+      resultIcon.querySelector('span').style.color = result.color;
+      
+      document.getElementById('resultTitle').textContent = result.title;
+      document.getElementById('resultTitle').style.color = result.color;
+      
+      document.getElementById('resultSubtitle').textContent = result.subtitle;
+      
+      const resultDivider = document.getElementById('resultDivider');
+      resultDivider.style.background = 
+        `linear-gradient(90deg, transparent, ${result.color}, transparent)`;
+      
+      document.getElementById('resultDescription').textContent = result.description;
+      document.getElementById('resultAdvice').textContent = result.advice;
+    }
+
+    // リスタート
+    function restart() {
+      currentQuestion = 0;
+      answers = [];
+      currentResult = null;
+      document.getElementById('questionView').classList.remove('hidden');
+      document.getElementById('resultView').classList.add('hidden');
+      displayQuestion();
+    }
+
+    // 初期化
+    window.onload = async function() {
+      await initializeLiff();
+      generateStars();
+      displayQuestion();
+    };
+  </script>
+</body>
+</html>
